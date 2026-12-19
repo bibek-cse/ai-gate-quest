@@ -9,10 +9,10 @@
   const ROUND = 8, KEY = "aigq.v1";
 
   // ---------- storage (this browser only; the app works without it)
-  const DEF = { xp: 0, stars: {}, read: {}, streak: 0, last: "", sound: true, answered: 0, right: 0 };
+  const DEF = { xp: 0, stars: {}, read: {}, reels: {}, vids: {}, streak: 0, last: "", sound: true, answered: 0, right: 0 };
   function load() { try { return Object.assign({}, DEF, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) { return Object.assign({}, DEF); } }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
-  const S = load(); S.read = S.read || {};
+  const S = load(); S.read = S.read || {}; S.reels = S.reels || {}; S.vids = S.vids || {};
   function touchDay() { const d = new Date().toISOString().slice(0, 10); if (S.last === d) return; const y = new Date(Date.now() - 864e5).toISOString().slice(0, 10); S.streak = S.last === y ? S.streak + 1 : 1; S.last = d; save(); }
   const playerLevel = xp => Math.floor(Math.sqrt(xp / 60)) + 1, levelFloor = L => 60 * (L - 1) * (L - 1);
 
@@ -50,6 +50,45 @@
     for (let i = 0; i < ROUND - hand.length && pool.length; i++) { const q = fromGen(pool[i % pool.length]); q.lvl = lvl; extra.push(q); }
     return shuffle(hand.concat(extra), r).slice(0, ROUND); }
 
+  // ================= VIDEOS + BY HAND (shared pieces)
+  const colorOf = sid => (subj(sid) || {}).color || "#1c2a52";
+  const clock = s => { const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return h ? `${h} h ${m} min` : s < 600 ? `${m}:${String(s % 60).padStart(2, "0")}` : `${m} min`; };
+  const videoCard = ([id, ch, title, sec]) => `<div class="vid ${S.vids[id] ? "seen" : ""}" data-v="${id}"><button class="vthumb" aria-label="Play ${esc(title)}"><img loading="lazy" alt="" onerror="this.remove()" src="https://i.ytimg.com/vi/${id}/hqdefault.jpg"><span class="vplay"></span><span class="vlen">${clock(sec)}</span></button>
+    <div class="vmeta"><b>${esc(title)}</b><span>${esc(ch)}${S.vids[id] ? " · ✓ opened" : ""}</span><a href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">Open on YouTube</a></div></div>`;
+  function bindVideos(root) { root.querySelectorAll(".vid").forEach(v => { const b = v.querySelector(".vthumb"); if (!b) return; b.onclick = () => { const id = v.dataset.v; root.querySelectorAll(".vframe").forEach(f => f.remove()); root.querySelectorAll(".vthumb").forEach(x => x.hidden = false);
+      const f = document.createElement("div"); f.className = "vframe"; f.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1" title="Video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`; b.hidden = true; b.after(f); S.vids[id] = 1; save(); }; }); }
+  const reelOpts = r => ({ color: colorOf(r.sid), onEnd: x => { if (!S.reels[x.id]) { S.reels[x.id] = 1; S.xp += 5; save(); toast("+5 XP · reel finished"); } }, onQuiz: (ok, x) => { if (ok) { sfx.ok(); S.xp += 5; S.reels[x.id] = 2; } else sfx.no(); save(); } });
+  const reelTile = r => `<button class="rtile" data-r="${r.id}" style="--c:${colorOf(r.sid)}"><span class="rk">${S.reels[r.id] === 2 ? "✓ solved" : S.reels[r.id] ? "✓ watched" : "by hand"}</span><b>${esc(r.title)}</b><span>${esc(r.hook)}</span></button>`;
+  const bindTiles = (root, back, list) => root.querySelectorAll("[data-r]").forEach(b => b.onclick = () => feed(b.dataset.r, back, list));
+
+  /* library of all reels */
+  function hands() {
+    const groups = SUBJECTS.map(s => [s, REELS.filter(r => r.sid === s.id)]).filter(g => g[1].length), done = REELS.filter(r => S.reels[r.id]).length;
+    view(`${appbar(`<button class="iconbtn" id="bk" aria-label="Back">←</button>${brand}`, `<span class="pill"><b>${done}</b>/${REELS.length}</span>`)}
+      <main class="wrap"><p class="eyebrow">AI by Hand</p><h1>Hard ideas, small numbers</h1>
+      <p class="muted" style="margin-top:8px">Each reel works one idea out with tiny matrices you can follow on paper. Shuffle the numbers, watch it again, then solve one yourself.</p>
+      ${groups.map(([s, rs]) => `<h2 class="rgh">${esc(s.name)}</h2><div class="rgrid">${rs.map(reelTile).join("")}</div>`).join("")}</main>`);
+    document.getElementById("bk").onclick = home; bindTiles(app, hands);
+  }
+
+  /* Shorts: full-screen vertical feed of reels, with a short video after every third one */
+  function feed(start, back = home, list) {
+    window.onscroll = null;
+    const seenV = new Set(), vids = list ? [] : Object.entries(window.VIDEOS || {}).flatMap(([c, vs]) => vs.filter(v => v[3] <= 330 && !seenV.has(v[0]) && seenV.add(v[0])).map(v => ({ v, c })));
+    let rs = list ? list.slice() : start ? REELS.slice() : shuffle(REELS, rng()).sort((a, b) => (S.reels[a.id] || 0) - (S.reels[b.id] || 0)); const vs = shuffle(vids, rng());
+    if (start) { const i = rs.findIndex(r => r.id === start); rs = rs.slice(i).concat(rs.slice(0, i)); }
+    const items = []; rs.forEach((r, i) => { items.push({ r }); if (i % 3 === 2 && vs.length) items.push(vs.shift()); });
+    const where = c => { for (const s of SUBJECTS) { const i = chapters(s.id).findIndex(x => x.id === c); if (i >= 0) return { sid: s.id, name: `${s.name} · Ch ${i + 1}`, title: chapters(s.id)[i].title }; } };
+    app.innerHTML = `<div class="feed" id="feed" tabindex="0">${items.map((it, i) => { const w = where(it.r ? it.r.ch[0] : it.c); return `<section class="short" data-i="${i}" style="--c:${colorOf(w.sid)}"><div class="shead"><span>${esc(w.name)}</span></div>${it.r ? `<p class="shook">${esc(it.r.hook)}</p><div class="rhost"></div>` : `<p class="shook">${esc(it.v[2])}</p><div class="svid">${videoCard(it.v)}</div>`}<button class="sgo" data-s="${w.sid}" data-c="${it.r ? it.r.ch[0] : it.c}">Full lesson: ${esc(w.title)} →</button></section>`; }).join("")}</div><button class="fclose" id="fx" aria-label="Close">✕</button>`;
+    document.body.classList.add("infeed"); const root = document.getElementById("feed"), ps = {};
+    const leave = fn => { io.disconnect(); Object.values(ps).forEach(p => p.destroy()); document.body.classList.remove("infeed"); fn(); };
+    const mount = i => { const it = items[i]; if (!it || !it.r || ps[i]) return; ps[i] = BH.player(root.children[i].querySelector(".rhost"), it.r, reelOpts(it.r)); };
+    const io = new IntersectionObserver(es => es.forEach(e => { const i = +e.target.dataset.i; if (e.isIntersecting) { mount(i); mount(i + 1); Object.keys(ps).forEach(k => { if (Math.abs(k - i) > 2) { ps[k].destroy(); delete ps[k]; } else if (+k !== i) ps[k].pause(); }); if (ps[i] && !BH.reduce) ps[i].play(); } else { if (ps[i]) ps[i].pause(); const f = e.target.querySelector(".vframe"); if (f) { f.remove(); e.target.querySelector(".vthumb").hidden = false; } } }), { root, threshold: .6 });
+    [...root.children].forEach(c => io.observe(c)); bindVideos(root); root.focus({ preventScroll: true });
+    document.getElementById("fx").onclick = () => leave(back);
+    root.querySelectorAll(".sgo").forEach(b => b.onclick = () => leave(() => chapter(b.dataset.s, b.dataset.c, "learn")));
+  }
+
   // ================= HOME
   function home() {
     touchDay(); const L = playerLevel(S.xp), lo = levelFloor(L), hi = levelFloor(L + 1);
@@ -61,14 +100,17 @@
     view(`${appbar(brand, `<button class="iconbtn" id="snd" aria-label="Toggle sound">${S.sound ? "Sound on" : "Sound off"}</button>`)}
       <main class="wrap"><section class="hero"><p class="eyebrow">Learn the concept · then prove it</p>
       <h1>AI &amp; GATE DA, chapter by chapter</h1>
-      <p class="muted" style="margin-top:8px">Every chapter starts with an illustrated theory lesson with live algorithm animations, then three quiz levels: Basic → Intermediate → GATE.</p></section>
+      <p class="muted" style="margin-top:8px">Read the idea, watch it worked out with real numbers, then test yourself: Basic → Intermediate → GATE.</p></section>
       <div class="statgrid"><div class="stat"><small>Level</small><b>${L}</b></div><div class="stat"><small>XP</small><b>${S.xp}</b></div><div class="stat"><small>Day streak</small><b>${S.streak}</b></div><div class="stat"><small>Accuracy</small><b>${S.answered ? Math.round(100 * S.right / S.answered) : 0}%</b></div></div>
       <div class="xpline" title="XP to the next level"><i style="width:${Math.min(100, 100 * (S.xp - lo) / (hi - lo))}%"></i></div>
+      <div class="feat"><button class="fcard dark" id="goshorts"><span class="fm">[2 1]·[1 3]ᵀ = 5</span><b>Shorts</b><span>Swipe through one-idea animations</span></button>
+        <button class="fcard" id="gohands"><span class="fm">softmax(QKᵀ/√d)V</span><b>AI by Hand</b><span>${REELS.length} worked examples with tiny matrices</span></button></div>
       <div class="subjects">${cards}</div>
       <div class="row" style="margin-top:22px"><span class="muted" style="font-size:13.5px">Progress is saved in this browser only.</span><span class="spacer"></span><button class="linkbtn" id="reset">Reset progress</button></div></main>`);
     app.querySelectorAll(".subj").forEach(b => b.onclick = () => { const s = subj(b.dataset.s); s.bank && window.QBANK && QBANK[s.bank] ? subject(s.id) : plan(s); });
+    document.getElementById("goshorts").onclick = () => feed(); document.getElementById("gohands").onclick = hands;
     document.getElementById("snd").onclick = () => { S.sound = !S.sound; save(); home(); };
-    document.getElementById("reset").onclick = function () { if (this.dataset.armed) { Object.assign(S, { xp: 0, stars: {}, read: {}, answered: 0, right: 0 }); save(); home(); toast("Progress cleared"); } else { this.dataset.armed = 1; this.textContent = "Tap again to erase everything"; } };
+    document.getElementById("reset").onclick = function () { if (this.dataset.armed) { Object.assign(S, { xp: 0, stars: {}, read: {}, reels: {}, vids: {}, answered: 0, right: 0 }); save(); home(); toast("Progress cleared"); } else { this.dataset.armed = 1; this.textContent = "Tap again to erase everything"; } };
   }
   function plan(s) {
     view(`${appbar(`<button class="iconbtn" id="bk" aria-label="Back">←</button>${brand}`)}<main class="wrap">
@@ -84,27 +126,33 @@
     const got = chs.reduce((a, c) => a + [1, 2, 3].reduce((b, l) => b + starsOf(sid, c.id, l), 0), 0);
     const list = chs.map((c, i) => { const th = window.THEORY && THEORY[c.id], read = S.read[`${sid}/${c.id}`], st = [1, 2, 3].map(l => starsOf(sid, c.id, l));
       return `<button class="chcard ${st[2] ? "done" : ""}" data-c="${c.id}"><span class="chnum">${i + 1}</span><span><span class="t">${esc(c.title)}</span><span class="b" style="display:block">${esc(c.blurb)}</span>
-        <span class="chips">${th ? `<span class="chip ${read ? "ok" : ""}">${read ? "✓ theory read" : `Theory · ${th.mins} min`}</span>` : ""}${[1, 2, 3].map(l => `<span class="chip">${LEVELS[l]} <span class="s">${starStr(st[l - 1])}</span></span>`).join("")}</span></span></button>`; }).join("");
+        <span class="chips">${th ? `<span class="chip ${read ? "ok" : ""}">${read ? "✓ theory read" : `Theory · ${th.mins} min`}</span>` : ""}${BH.forChapter(c.id).length ? `<span class="chip hand">By hand</span>` : ""}${[1, 2, 3].map(l => `<span class="chip">${LEVELS[l]} <span class="s">${starStr(st[l - 1])}</span></span>`).join("")}</span></span></button>`; }).join("");
     view(`${appbar(`<button class="iconbtn" id="bk" aria-label="Back">←</button>${brand}`, `<span class="pill">★ <b>${got}</b>/${chs.length * 9}</span>`)}
       <main class="wrap"><p class="eyebrow">${chs.length} chapters · ${chs.reduce((a, c) => a + c.qs.length, 0)} questions + endless generated practice</p>
       <h1>${esc(s.name)}</h1>${s.note ? `<p class="muted" style="margin-top:8px">${esc(s.note)}</p>` : ""}
-      <div class="chlist">${list}</div></main>`);
+      <div class="chlist">${list}</div>
+      ${(window.FULL_VIDEOS || {})[sid] ? `<h2 class="rgh">${sid === "ml" ? "Start from zero" : "Full lectures by Pankaj Sharma sir"}</h2><div class="vids">${FULL_VIDEOS[sid].map(videoCard).join("")}</div>` : ""}</main>`);
+    bindVideos(app);
     document.getElementById("bk").onclick = home;
     app.querySelectorAll(".chcard").forEach(b => b.onclick = () => chapter(sid, b.dataset.c, S.read[`${sid}/${b.dataset.c}`] ? "practice" : "learn"));
   }
 
   // ================= CHAPTER (Learn | Practice)
   function chapter(sid, cid, tab = "learn", anchor) {
-    const chs = chapters(sid), idx = chs.findIndex(c => c.id === cid), ch = chs[idx], th = window.THEORY && THEORY[cid];
+    const chs = chapters(sid), idx = chs.findIndex(c => c.id === cid), ch = chs[idx], th = window.THEORY && THEORY[cid], rl = BH.forChapter(cid), vd = (window.VIDEOS || {})[cid] || [];
     const head = `${appbar(`<button class="iconbtn" id="bk" aria-label="Back to chapters">←</button><span class="brand" style="font-size:14.5px">Ch ${idx + 1} · ${esc(ch.title)}</span>`)}
       <main class="wrap"><p class="eyebrow">Chapter ${idx + 1} of ${chs.length}</p><h1>${esc(ch.title)}</h1><p class="muted" style="margin-top:6px">${esc(ch.blurb)}</p>
-      <div class="tabs" role="tablist"><button class="tab ${tab === "learn" ? "on" : ""}" data-t="learn" role="tab">1 · Learn${th ? ` (${th.mins} min)` : ""}</button><button class="tab ${tab === "practice" ? "on" : ""}" data-t="practice" role="tab">2 · Practice</button></div>`;
+      <div class="tabs" role="tablist"><button class="tab ${tab === "learn" ? "on" : ""}" data-t="learn" role="tab">Learn</button><button class="tab ${tab === "watch" ? "on" : ""}" data-t="watch" role="tab">Watch</button><button class="tab ${tab === "practice" ? "on" : ""}" data-t="practice" role="tab">Practice</button></div>`;
     let body = "";
     if (tab === "learn" && th) {
-      body = `<nav class="toc" aria-label="Sections">${th.sections.map((s, i) => `<a href="#sec${i}" data-sec="${i}">${i + 1}. ${esc(s.h)}</a>`).join("")}</nav>
+      body = `${rl.length ? `<button class="handcta" id="tohand" style="--c:${colorOf(sid)}"><span class="fm">✎</span><span><b>See it with real numbers</b><span>${esc(rl.map(r => r.title).join(" · "))}</span></span><span>→</span></button>` : ""}<nav class="toc" aria-label="Sections">${th.sections.map((s, i) => `<a href="#sec${i}" data-sec="${i}">${i + 1}. ${esc(s.h)}</a>`).join("")}</nav>
         ${th.sections.map((s, i) => `<section class="tsec reveal" id="sec${i}"><p class="tn">${String(i + 1).padStart(2, "0")}</p><h2>${esc(s.h)}</h2>${s.html}
           ${s.anim ? `<figure class="demo"><div class="anim-host" data-anim="${s.anim}"></div>${s.cap ? `<figcaption>${esc(s.cap)}</figcaption>` : ""}</figure>` : ""}</section>`).join("")}
         <div class="cta reveal" id="endtheory"><h2>Theory done. Time to test it.</h2><p>Start with Basic. Each correct answer is followed by a short What / Why / How card.</p><button class="btn" id="go">Start the Basic quiz →</button></div>`;
+    } else if (tab === "watch") {
+      body = `${rl.length ? `<h2 class="rgh">By hand</h2>${rl.map(r => `<div class="inreel" data-id="${r.id}"></div>`).join("")}` : ""}
+        ${vd.length ? `<h2 class="rgh">Videos</h2><div class="vids">${vd.map(videoCard).join("")}</div>` : ""}
+        <div class="cta"><h2>Seen enough?</h2><p>Check it with a quick Basic round.</p><button class="btn" id="go">Start the Basic quiz →</button></div>`;
     } else {
       const lv = [1, 2, 3].map(l => { const open = true;
         return `<button class="lvl l${l} ${open ? "" : "locked"}" data-l="${l}"><span class="badge">${l === 3 ? "G" : LEVELS[l][0]}</span><span><span class="t">${LEVELS[l]}${l === 3 ? " level" : ""}</span><span class="d" style="display:block">${open ? LDESC[l] : `Locked: earn 1★ in ${LEVELS[l - 1]}`}</span></span><span class="s">${starStr(starsOf(sid, cid, l))}</span></button>`; }).join("");
@@ -125,6 +173,10 @@
       const rb = document.getElementById("rb"); const onScroll = () => { const h = document.documentElement; const p = h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight); rb.style.width = (100 * p) + "%"; if (p > .97 && !S.read[`${sid}/${cid}`]) { S.read[`${sid}/${cid}`] = true; save(); } };
       window.onscroll = onScroll; onScroll();
       document.getElementById("go").onclick = () => { S.read[`${sid}/${cid}`] = true; save(); startRound(sid, cid, 1); };
+      const th2 = document.getElementById("tohand"); if (th2) th2.onclick = () => chapter(sid, cid, "watch");
+    } else if (tab === "watch") {
+      window.onscroll = null; bindVideos(app); document.getElementById("go").onclick = () => startRound(sid, cid, 1);
+      app.querySelectorAll(".inreel").forEach(h => { const r = BH.find(h.dataset.id), d = document.createElement("div"); h.append(d); BH.inline(d, r, reelOpts(r)); });
     } else {
       window.onscroll = null;
       app.querySelectorAll(".lvl[data-l]").forEach(b => b.onclick = () => { if (b.classList.contains("locked")) { toast(`Earn 1★ in ${LEVELS[+b.dataset.l - 1]} first`); return; } startRound(sid, cid, +b.dataset.l); });
@@ -198,7 +250,7 @@
     document.getElementById("bk").onclick = results; }
 
   // keyboard: 1–4 choose an option; Enter / → continue
-  document.addEventListener("keydown", e => { if (!R || e.target.matches("input")) return;
+  document.addEventListener("keydown", e => { if (!R || document.body.classList.contains("infeed") || e.target.matches("input")) return;
     if (/^[1-4]$/.test(e.key)) { const b = app.querySelector(`.opt[data-i="${+e.key - 1}"]`); if (b && !b.disabled) b.click(); }
     if (e.key === "Enter" || e.key === "ArrowRight") { const b = document.getElementById("why") || document.getElementById("nx"); if (b && document.activeElement !== b) { e.preventDefault(); b.click(); } } });
 
