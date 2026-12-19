@@ -58,13 +58,17 @@
 
   // ---------- player
   const SPEEDS = [1, 1.5, .6];
+  const ic = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+  const ICON = { prev: ic('<path d="M15 5l-7 7 7 7"/>'), next: ic('<path d="M9 5l7 7-7 7"/>'), play: ic('<path class="f" d="M8 5.5v13l10.5-6.5z"/>'), pause: ic('<path d="M9 6v12M15 6v12"/>'),
+    shuffle: ic('<path d="M4 7h3c4 0 6 10 10 10h3M4 17h3c1.6 0 2.8-1.6 4-3.600M13.500 9.200C14.500 7.900 15.600 7 17 7h3M17.500 4.500L20 7l-2.500 2.500M17.500 14.500L20 17l-2.500 2.500"/>'), pen: ic('<path d="M5 19l1-4L16 5l3 3L9 18z"/>') };
   function player(host, reel, o = {}) {
     let seed = 0, steps, i = 0, playing = false, t0 = 0, left = 0, raf = 0, sp = 0, quiz = null, dead = false;
     host.className = "bh"; host.style.setProperty("--c", o.color || "#1c2a52");
     host.innerHTML = `<div class="bh-top"><div class="bh-seg"><i></i></div><div class="bh-ttl"><div><b>${esc(reel.title)}</b><span class="bh-n"></span></div></div></div>
       <div class="bh-board" aria-live="off"><div class="bh-fit"></div><button class="bh-tap l" aria-label="Previous step"></button><button class="bh-tap r" aria-label="Next step"></button></div>
       <div class="bh-calc"></div><p class="bh-say" aria-live="polite"></p>
-      <div class="bh-ctl"><button data-a="prev" aria-label="Previous step">‹</button><button data-a="play" class="pri" aria-label="Play or pause">▶</button><button data-a="next" aria-label="Next step">›</button><button data-a="sp" aria-label="Speed">1×</button><span></span>${reel.fixed ? "" : '<button data-a="new" aria-label="Try new numbers">Shuffle</button>'}<button data-a="quiz">Your turn</button></div>`;
+      <div class="bh-ctl"><div class="bh-nav"><button data-a="prev" aria-label="Previous step">${ICON.prev}</button><button data-a="play" class="pri" aria-label="Play">${ICON.play}</button><button data-a="next" aria-label="Next step">${ICON.next}</button><button data-a="sp" class="spd" aria-label="Speed">1×</button></div>
+      <div class="bh-act">${reel.fixed ? "" : `<button data-a="new">${ICON.shuffle}<span>Shuffle</span></button>`}<button data-a="quiz">${ICON.pen}<span>Your turn</span></button></div></div>`;
     const $ = s => host.querySelector(s), fit = $(".bh-fit"), board = $(".bh-board"), calc = $(".bh-calc"), say = $(".bh-say"), bar = $(".bh-seg i"), pb = $('[data-a="play"]');
     const build = () => { steps = reel.make(seed ? rng(seed) : null); };
     const dur = s => (s.ms || 1500 + 260 * s.say.split(/\s+/).length) / SPEEDS[sp];
@@ -87,17 +91,17 @@
     const prog = f => { bar.style.width = 100 * (i + f) / steps.length + "%"; };
     function loop(t) { if (!playing || dead) return; if (!host.isConnected) { dead = true; return; } const e = t - t0; if (e >= left) { if (i < steps.length - 1) { i++; render(); } else { pause(); prog(1); done(); return; } } else prog(Math.max(0, e / left)); raf = requestAnimationFrame(loop); }
     function done() { host.classList.add("ended"); if (o.onEnd) o.onEnd(reel); }
-    function play() { if (playing) return; if (quiz) { i = 0; render(); } if (host.classList.contains("ended")) { host.classList.remove("ended"); i = 0; render(); } playing = true; pb.textContent = "❚❚"; left = dur(steps[i]); t0 = performance.now(); raf = requestAnimationFrame(loop); }
-    function pause() { playing = false; pb.textContent = "▶"; cancelAnimationFrame(raf); }
+    function play() { if (playing) return; if (quiz) { i = 0; render(); } if (host.classList.contains("ended")) { host.classList.remove("ended"); i = 0; render(); } playing = true; pb.innerHTML = ICON.pause; pb.setAttribute("aria-label", "Pause"); left = dur(steps[i]); t0 = performance.now(); raf = requestAnimationFrame(loop); }
+    function pause() { playing = false; pb.innerHTML = ICON.play; pb.setAttribute("aria-label", "Play"); cancelAnimationFrame(raf); }
     function go(d) { host.classList.remove("ended"); const was = playing; if (quiz) { i = steps.length - 1; render(); return; } const n = i + d; if (n >= steps.length) { pause(); done(); ask(); return; } i = Math.max(0, n); render(d); if (was) t0 = performance.now(); }
     function ask() { pause(); const q = quiz = reel.quiz(rng(Date.now() % 1e9 + Math.floor(Math.random() * 1e6))); host.classList.add("quiz"); host.classList.remove("ended"); calc.classList.remove("on"); calc.innerHTML = ""; say.innerHTML = "Work it out on paper, then check."; $(".bh-n").textContent = "Your turn";
       fit.style.transform = "none"; fit.innerHTML = `<div class="bh-q"><p>${q.q}</p><div><input inputmode="text" autocomplete="off" aria-label="Your answer" placeholder="?"><button>Check</button></div><p class="bh-a"></p></div>`;
-      const inp = fit.querySelector("input"), out = fit.querySelector(".bh-a"); const chk = () => { const v = parseFloat(inp.value.replace("−", "-")); if (isNaN(v)) { inp.focus(); return; } const ok = Math.abs(v - q.ans) <= (q.tol === undefined ? .011 : q.tol) + 1e-9;
-        out.className = "bh-a " + (ok ? "ok" : "no"); out.innerHTML = `<b>${ok ? "✓ Correct" : `✗ It is ${n2(q.ans)}`}</b>${q.how}<button class="again">Another one</button>`; out.querySelector(".again").onclick = ask; inp.disabled = true; fit.querySelector("button").disabled = true; if (o.onQuiz) o.onQuiz(ok, reel); };
+      scale(); const inp = fit.querySelector("input"), out = fit.querySelector(".bh-a"); const chk = () => { const v = parseFloat(inp.value.replace("−", "-")); if (isNaN(v)) { inp.focus(); return; } const ok = Math.abs(v - q.ans) <= (q.tol === undefined ? .011 : q.tol) + 1e-9;
+        out.className = "bh-a " + (ok ? "ok" : "no"); out.innerHTML = `<b>${ok ? "✓ Correct" : `✗ It is ${n2(q.ans)}`}</b>${q.how}<button class="again">Another one</button>`; out.querySelector(".again").onclick = ask; inp.disabled = true; fit.querySelector("button").disabled = true; scale(); if (o.onQuiz) o.onQuiz(ok, reel); };
       fit.querySelector("button").onclick = chk; inp.onkeydown = e => { e.stopPropagation(); if (e.key === "Enter") chk(); }; }
     host.querySelector(".bh-tap.l").onclick = () => go(-1); host.querySelector(".bh-tap.r").onclick = () => go(1);
     host.querySelectorAll(".bh-ctl button").forEach(b => b.onclick = () => { const a = b.dataset.a; if (a === "prev") go(-1); if (a === "next") go(1); if (a === "play") playing ? pause() : play(); if (a === "quiz") ask(); if (a === "sp") { sp = (sp + 1) % SPEEDS.length; b.textContent = SPEEDS[sp] + "×"; left = dur(steps[i]); t0 = performance.now(); } if (a === "new") { seed = Math.floor(Math.random() * 1e9) + 1; build(); i = 0; host.classList.remove("ended"); render(); play(); } });
-    build(); render(); const ro = new ResizeObserver(() => { if (!quiz) scale(); }); ro.observe(board); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (!quiz && !dead) scale(); });
+    build(); render(); const ro = new ResizeObserver(() => { scale(); }); ro.observe(board); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (!quiz && !dead) scale(); });
     return { play, pause, go, ask, get steps() { return steps; }, set(n) { pause(); i = n; render(); }, destroy() { dead = true; pause(); ro.disconnect(); host.innerHTML = ""; } };
   }
   /* autoplay once when an inline player scrolls into view */
