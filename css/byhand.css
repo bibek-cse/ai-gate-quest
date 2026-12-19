@@ -100,4 +100,23 @@ body.infeed{overflow:hidden}body.infeed #installbar{display:none}
 .short{padding:10px 12px;gap:6px}.shook{display:none}.shead{min-height:38px}.fclose{top:9px;width:36px;height:36px}.sgo{min-height:40px}
 .feed .bh-ttl{padding:8px 14px 6px}.feed .bh-calc{min-height:34px;padding:5px 10px}.feed .bh-say{min-height:52px;padding:0 12px 6px;font-size:15px;line-height:1.4}
 .feed .bh-ctl{gap:6px;padding:7px 12px 10px}.feed .bh-nav button{height:38px}.feed .bh-nav .pri,.feed .bh-nav .pri:hover{width:40px;height:40px}.feed .bh-act button{height:40px}}
-@media (max-height:600px){.sgo{display:none}}
+
+/* Ask AI */
+.askbtn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:0 13px;border:1px solid var(--line-2);border-radius:10px;background:var(--surface);color:var(--ink);font:700 14px/1 var(--display);cursor:pointer;white-space:nowrap}
+.askbtn:hover{border-color:var(--accent);color:var(--accent)}
+.askbtn svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tsec .askbtn{margin-top:18px}.concept .askbtn{width:100%;margin-top:8px;min-height:46px;border-radius:12px}
+.appbar .brand{min-width:0}
+.sfoot{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}.sfoot .askbtn{min-height:44px;border-radius:12px;background:#ffe27a;border-color:#ffe27a;color:#1c2a52}
+dialog.ask{width:100%;max-width:520px;max-height:92vh;max-height:92dvh;margin:auto auto 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));border:0;border-radius:20px 20px 0 0;background:var(--surface);color:var(--ink);overflow-y:auto}
+dialog.ask::backdrop{background:rgba(16,22,44,.55)}
+@media (min-width:600px){dialog.ask{margin:auto;border-radius:20px}}
+.ask header{display:flex;align-items:flex-start;gap:12px}.ask header div{flex:1;min-width:0}.ask header b{display:block;font:800 21px/1.2 var(--display)}.ask header span{font-size:14.5px;color:var(--muted)}
+.ask .ax{width:40px;height:40px;margin:-6px -8px 0 0;border:0;border-radius:50%;background:var(--bg);cursor:pointer}
+.ask .afocus{margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--paper);border:1px solid var(--line);font-size:14.5px;line-height:1.5}
+.ask label{display:block;margin:14px 0 6px;font:700 14.5px var(--display)}
+.ask textarea{display:block;width:100%;padding:11px 12px;border:1.5px solid var(--line-2);border-radius:12px;background:#fff;color:var(--ink);font:400 16px/1.5 var(--body);resize:vertical}
+.achips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 16px}.achips button{min-height:38px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:var(--bg);font:500 14px var(--body);cursor:pointer}.achips button:hover{border-color:var(--accent)}
+.ask .btn{text-decoration:none}.acopy{display:block;width:100%;min-height:44px;margin-top:6px;border:0;background:none;color:var(--muted);font:600 14.5px var(--body);cursor:pointer}
+.anote{margin-top:4px;font-size:13px;line-height:1.5;color:var(--muted);text-align:center}
+.rask{margin-top:8px;text-align:right}

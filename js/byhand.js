@@ -102,7 +102,7 @@
     host.querySelector(".bh-tap.l").onclick = () => go(-1); host.querySelector(".bh-tap.r").onclick = () => go(1);
     host.querySelectorAll(".bh-ctl button").forEach(b => b.onclick = () => { const a = b.dataset.a; if (a === "prev") go(-1); if (a === "next") go(1); if (a === "play") playing ? pause() : play(); if (a === "quiz") ask(); if (a === "sp") { sp = (sp + 1) % SPEEDS.length; b.textContent = SPEEDS[sp] + "×"; left = dur(steps[i]); t0 = performance.now(); } if (a === "new") { seed = Math.floor(Math.random() * 1e9) + 1; build(); i = 0; host.classList.remove("ended"); render(); play(); } });
     build(); render(); const ro = new ResizeObserver(() => { scale(); }); ro.observe(board); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (!quiz && !dead) scale(); });
-    return { play, pause, go, ask, get steps() { return steps; }, set(n) { pause(); i = n; render(); }, destroy() { dead = true; pause(); ro.disconnect(); host.innerHTML = ""; } };
+    return { play, pause, go, ask, get index() { return i; }, get steps() { return steps; }, set(n) { pause(); i = n; render(); }, destroy() { dead = true; pause(); ro.disconnect(); host.innerHTML = ""; } };
   }
   /* autoplay once when an inline player scrolls into view */
   function inline(host, reel, o) { const p = player(host, reel, o); let seen = false; new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && !seen && !reduce) { seen = true; p.play(); } else if (!e.isIntersecting) p.pause(); }), { threshold: .6 }).observe(host); return p; }
