@@ -16,6 +16,7 @@ Live at: https://bibek-cse.github.io/ai-gate-quest/
 | 10 subjects, 91 chapters | Machine Learning, Maths for AI, Deep Learning, Meta Learning, LLMs, VLMs, Multimodal, Data Structures, Algorithms, Python |
 | **AI by Hand** | 46 animated walk-throughs with tiny matrices: attention, CNN, a whole Transformer block, backprop, softmax, LoRA, Dijkstra and more. Shuffle the numbers, then solve one yourself |
 | **Shorts** | The same reels as a full-screen swipe feed, with short videos in between |
+| **Ask AI** | Opens ChatGPT with the topic's notes and your doubt filled in, from any lesson section, reel step or quiz answer. Nothing is sent until you tap |
 | **Watch tab** | Explainer videos for every chapter. Data Structures and Algorithms lead with Pankaj Sharma sir (Unacademy, GATE ACADEMY); maths and AI use 3Blue1Brown, StatQuest and others |
 
 Videos are embedded from YouTube and belong to their channels.
