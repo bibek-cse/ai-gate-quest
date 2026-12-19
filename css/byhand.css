@@ -7,7 +7,7 @@
 .bh-ttl{padding:10px 14px 8px}.bh-ttl div{display:flex;align-items:baseline;gap:10px}.bh-ttl b{font:800 17px/1.25 var(--display);flex:1}
 .bh-n{font:600 12px var(--mono);color:var(--muted);white-space:nowrap}
 .bh-board{position:relative;height:330px;display:grid;place-items:center;overflow:hidden;border-block:1px solid var(--sq);background:repeating-linear-gradient(0deg,transparent 0 21px,var(--sq) 21px 22px),repeating-linear-gradient(90deg,transparent 0 21px,var(--sq) 21px 22px),var(--paper)}
-.bh-fit{width:max-content;display:grid;gap:14px;justify-items:center;transform-origin:center}
+.bh-fit{width:max-content;display:grid;gap:14px;justify-items:center;transform-origin:center;position:absolute;left:50%;top:50%;translate:-50% -50%}
 .brow{display:flex;align-items:center;justify-content:center;gap:12px}
 .bh-tap{position:absolute;inset-block:0;border:0;background:none;width:34%;cursor:pointer;touch-action:pan-y}.bh-tap.l{left:0}.bh-tap.r{right:0;width:66%}
 .bh.quiz .bh-tap{display:none}
@@ -34,13 +34,18 @@
 .bh-calc.on{opacity:1}.bh-calc em{font-style:normal;color:var(--i-h);background:linear-gradient(transparent 62%,#ffe27a 62%);padding:0 2px}
 .bh-calc sup,.bh-calc sub{font-size:.72em;line-height:0}
 .bh-say{padding:2px 16px 12px;min-height:76px;font:500 16px/1.5 var(--body);color:var(--ink);text-align:center;text-wrap:pretty}
-.bh-ctl{display:flex;align-items:center;gap:6px;padding:8px 10px;border-top:1px solid var(--sq);background:rgba(255,255,255,.7)}
-.bh-ctl span{flex:1}
-.bh-ctl button{border:1px solid var(--line-2);background:#fff;border-radius:10px;min-width:38px;height:40px;padding:0 9px;font:700 13px var(--display);cursor:pointer;white-space:nowrap}
-.bh-ctl .pri{background:var(--c);border-color:var(--c);color:#fff;min-width:48px}.bh-ctl [data-a=quiz]{border-color:var(--c);color:var(--c)}
-.bh.ended .bh-ctl [data-a=quiz]{background:var(--c);color:#fff}
+.bh-ctl{display:grid;gap:10px;padding:12px 14px 14px;border-top:1px solid var(--sq);background:#fff}
+.bh-ctl button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:0;padding:0;border:0;background:none;color:var(--ink);font:700 14.5px/1 var(--display);cursor:pointer;border-radius:12px;white-space:nowrap}
+.bh-ctl svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.bh-ctl svg .f{fill:currentColor}
+.bh-nav{position:relative;display:flex;align-items:center;justify-content:center;gap:14px}
+.bh-nav button{width:44px;height:44px}.bh-nav button:hover{background:rgba(28,42,82,.06)}
+.bh-nav .pri,.bh-nav .pri:hover{width:48px;height:48px;border-radius:50%;background:var(--c);color:#fff}
+.bh-nav .spd{position:absolute;right:0;font:700 13px var(--mono);color:var(--muted)}
+.bh-act{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px}
+.bh-act button{height:46px;border:1px solid var(--line-2);background:#fff}.bh-act button:hover{border-color:var(--c)}
+.bh-act [data-a=quiz]{border-color:var(--c);background:var(--c);color:#fff}
 .bh-fly{position:absolute;z-index:4;font:700 18px var(--hand);color:var(--i-h);pointer-events:none}
-.bh-q{width:300px;display:grid;gap:14px;justify-items:center;text-align:center}.bh-q p{font:700 18px/1.5 var(--hand)}
+.bh-q{width:300px;text-wrap:balance;display:grid;gap:14px;justify-items:center;text-align:center}.bh-q p{font:700 18px/1.5 var(--hand)}
 .bh-q div{display:flex;gap:8px}.bh-q input{width:120px;height:46px;text-align:center;font:700 20px var(--hand);border:0;border-bottom:3px solid var(--i-x);background:rgba(255,255,255,.7);color:var(--i-x)}
 .bh-q button{height:46px;padding:0 16px;border:0;border-radius:10px;background:var(--i-x);color:#fff;font:700 14px var(--display);cursor:pointer}.bh-q button:disabled{opacity:.4}
 .bh-q .bh-a{font:500 15px/1.5 var(--body)}.bh-a b{display:block;font:800 17px var(--display)}.bh-a.ok b{color:var(--ok)}.bh-a.no b{color:var(--bad)}
@@ -90,3 +95,9 @@ body.infeed{overflow:hidden}body.infeed #installbar{display:none}
 .sgo{border:1px solid rgba(255,255,255,.28);background:none;color:#fff;border-radius:12px;min-height:44px;padding:0 14px;font:700 14px var(--display);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fclose{position:fixed;z-index:31;top:14px;right:max(12px,calc(50vw - 228px));width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:16px;cursor:pointer}
 .toast{z-index:60}
+/* short screens: give the height back to the paper */
+@media (max-height:740px){
+.short{padding:10px 12px;gap:6px}.shook{display:none}.shead{min-height:38px}.fclose{top:9px;width:36px;height:36px}.sgo{min-height:40px}
+.feed .bh-ttl{padding:8px 14px 6px}.feed .bh-calc{min-height:34px;padding:5px 10px}.feed .bh-say{min-height:52px;padding:0 12px 6px;font-size:15px;line-height:1.4}
+.feed .bh-ctl{gap:6px;padding:7px 12px 10px}.feed .bh-nav button{height:38px}.feed .bh-nav .pri,.feed .bh-nav .pri:hover{width:40px;height:40px}.feed .bh-act button{height:40px}}
+@media (max-height:600px){.sgo{display:none}}
