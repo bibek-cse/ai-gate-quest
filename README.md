@@ -2,7 +2,7 @@
 
 Learn AI and GATE DA chapter by chapter. Each chapter opens with a **theory lesson**: key ideas, the maths (KaTeX), an **animated demo** of how the algorithm works, a worked example and a GATE checklist. Then come the quizzes. For each question you answer, get ✓ or ✗, then read a
 **What / Why / How / Trap** concept card before moving on. Every chapter runs **Basic → Intermediate → GATE**,
-and you need at least 1★ in one level to unlock the next. Each chapter also has an **endless drill** of
+with every level open from the start. Each chapter also has an **endless drill** of
 freshly generated numerical questions with worked solutions.
 
 <img width="400" height="400" alt="ai-gate-quest-qr-only" src="https://github.com/user-attachments/assets/70e6914a-c5b8-4686-af5c-e1c3c1546dcb" />
@@ -11,13 +11,19 @@ Live at: https://bibek-cse.github.io/ai-gate-quest/
 
 ## What's inside
 
-| Subject | Status |
+| Part | What it is |
 |---|---|
-| Machine Learning (GATE DA syllabus) | 10 chapters · 10 animated theory lessons · 180 hand-written questions · 20 question generators |
-| Maths for AI, Deep Learning, Meta Learning, LLMs, VLMs, Multimodal, Data Structures, Algorithms, Python | chapter maps shown, questions coming |
+| 10 subjects, 91 chapters | Machine Learning, Maths for AI, Deep Learning, Meta Learning, LLMs, VLMs, Multimodal, Data Structures, Algorithms, Python |
+| **AI by Hand** | 46 animated walk-throughs with tiny matrices: attention, CNN, a whole Transformer block, backprop, softmax, LoRA, Dijkstra and more. Shuffle the numbers, then solve one yourself |
+| **Shorts** | The same reels as a full-screen swipe feed, with short videos in between |
+| **Watch tab** | Explainer videos for every chapter. Data Structures and Algorithms lead with Pankaj Sharma sir (Unacademy, GATE ACADEMY); maths and AI use 3Blue1Brown, StatQuest and others |
 
-Machine Learning chapters: Foundations · Linear Regression · Logistic Regression · Evaluation & CV ·
-k-NN & Naive Bayes · SVM & LDA · Decision Trees & Ensembles · Neural Networks · Clustering · PCA.
+Videos are embedded from YouTube and belong to their channels.
+
+## Adding a reel or a video
+
+- Reels live in `data/reels_*.js`. `make(r)` returns the steps and `quiz(r)` a fresh question. Compute every number in code so shuffling stays correct. Building blocks (`M` matrix, `bars`, `plot`, `mm` matrix product) are in `js/byhand.js`.
+- Videos live in `data/videos.js` as `[youtubeId, channel, title, seconds]` under a chapter id.
 
 ## How a round works
 
