@@ -1,5 +1,5 @@
 /* Ask AI: opens ChatGPT with the topic's notes and the student's doubt filled in.
-   ctx = { topic, where, notes, focus?, chips? }. Nothing leaves the site until "Open ChatGPT" is tapped. */
+   ctx = { topic, where, notes, focus?, data?, chips? }. Nothing leaves the site until "Open ChatGPT" is tapped. */
 (function () {
   "use strict";
   const MAX = 4000; // longest encoded prompt put in the link; the full version always goes to the clipboard
@@ -8,7 +8,7 @@
   /* lesson HTML → plain text, keeping line breaks and $maths$ */
   function text(html) { const d = new DOMParser().parseFromString(html.replace(/<(\/p|\/li|\/tr|\/h\d|\/div|br)\b[^>]*>/gi, "$&\n").replace(/<\/t[dh]>/gi, "$& | "), "text/html"); return d.body.textContent.replace(/[ \t]+/g, " ").replace(/ ?\n\s*/g, "\n").trim(); }
   function prompt(ctx, doubt, notes) {
-    return `I am studying "${ctx.topic}" (${ctx.where}) for GATE DA / AI.\n\nMy doubt: ${doubt}\n${ctx.focus ? `\nI am stuck here: ${ctx.focus}\n` : ""}\nPlease be my tutor: explain step by step in simple words, use a tiny numerical example, then ask me one question to check that I understood. If my notes contain a mistake, tell me.\n\nMy notes:\n${notes}`; }
+    return `I am studying "${ctx.topic}" (${ctx.where}) for GATE DA / AI.\n\nMy doubt: ${doubt}\n${ctx.focus ? `\nI am stuck here: ${ctx.focus}\n${ctx.data ? `On screen: ${ctx.data}\n` : ""}` : ""}\nPlease be my tutor: explain step by step in simple words, use a tiny numerical example, then ask me one question to check that I understood. If my notes contain a mistake, tell me.\n\nMy notes:\n${notes}`; }
   function link(ctx, doubt) { // trim the notes until the link is short enough for every browser
     const url = n => "https://chatgpt.com/?q=" + encodeURIComponent(prompt(ctx, doubt, n)), full = ctx.notes; if (url(full).length <= MAX) return url(full);
     let lo = 0, hi = full.length; const cut = n => Array.from(full).slice(0, n).join("") + "…"; while (lo < hi) { const m = (lo + hi + 1) >> 1; url(cut(m)).length <= MAX ? lo = m : hi = m - 1; } return url(cut(lo)); }

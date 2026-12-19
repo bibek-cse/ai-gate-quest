@@ -31,11 +31,12 @@
       if (on && o.heat === "img") st = `background:rgba(28,42,82,${(.06 + .74 * Math.abs(v) / mx).toFixed(2)});color:${Math.abs(v) / mx > .5 ? "#fff" : "inherit"}`;
       if (on && o.heat === "p") st = `background:rgba(47,91,211,${(.04 + .5 * v).toFixed(2)})`;
       h += `<b class="${lit ? "lit" : ""}${on ? "" : " nil"}" data-id="${k}.${a}.${b}" style="${st}">${on ? esc(n2(v, o.d)) : ""}</b>`; i++; }); });
-    return { k, html: `<div class="mx ${o.c || "x"}" data-k="${k}">${name ? `<span class="mn">${name}</span>` : ""}<div class="mg ${o.cl || o.rl ? "lab" : ""}" style="grid-template-columns:repeat(${C + (o.rl ? 1 : 0)},auto)">${h}</div></div>` }; };
+    let n = 0; const tx = data.map((r, a) => (o.rl ? o.rl[a] + ": " : "") + "[" + r.map(v => o.show === undefined || n++ < o.show ? n2(v, o.d) : "_").join(", ") + "]").join("; ");
+    return { k, t: `${name || k}${o.cl ? ` (columns ${o.cl.join(", ")})` : ""} = ${tx}`, html: `<div class="mx ${o.c || "x"}" data-k="${k}">${name ? `<span class="mn">${name}</span>` : ""}<div class="mg ${o.cl || o.rl ? "lab" : ""}" style="grid-template-columns:repeat(${C + (o.rl ? 1 : 0)},auto)">${h}</div></div>` }; };
   const V = (k, name, arr, o) => M(k, name, [arr], o);
-  const op = s => ({ html: `<span class="bop">${s}</span>` });
-  const note = (s, c = "") => ({ html: `<span class="bnote ${c}">${s}</span>` });
-  const bars = (k, labels, vals, o = {}) => { const mx = o.max || Math.max(...vals.map(Math.abs), 1e-9); return { k, html: `<div class="bbars" data-k="${k}">${o.name ? `<span class="mn">${o.name}</span>` : ""}${vals.map((v, i) => `<div class="${o.hl === i ? "lit" : ""}"><i>${esc(labels[i])}</i><span><u style="width:${Math.max(1, 100 * Math.abs(v) / mx)}%"></u></span><b data-id="${k}.${i}">${n2(v)}</b></div>`).join("")}</div>` }; };
+  const op = s => ({ t: s, html: `<span class="bop">${s}</span>` });
+  const note = (s, c = "") => ({ t: s, html: `<span class="bnote ${c}">${s}</span>` });
+  const bars = (k, labels, vals, o = {}) => { const mx = o.max || Math.max(...vals.map(Math.abs), 1e-9); return { k, t: `${o.name || "values"}: ${labels.map((l, i) => l + " " + n2(vals[i])).join(", ")}`, html: `<div class="bbars" data-k="${k}">${o.name ? `<span class="mn">${o.name}</span>` : ""}${vals.map((v, i) => `<div class="${o.hl === i ? "lit" : ""}"><i>${esc(labels[i])}</i><span><u style="width:${Math.max(1, 100 * Math.abs(v) / mx)}%"></u></span><b data-id="${k}.${i}">${n2(v)}</b></div>`).join("")}</div>` }; };
   const svg = (k, w, h, inner) => ({ k, html: `<svg data-k="${k}" class="bsvg" viewBox="0 0 ${w} ${h}" style="width:${w}px;height:${h}px">${inner}</svg>` });
   /* plot: y=f(x) curve with marked points [{x,y?,t,c}] and line segments [[x1,y1,x2,y2,colour]] */
   const plot = (k, o) => { const w = o.w || 290, h = o.h || 150, p = 16, X = x => p + (x - o.x[0]) / (o.x[1] - o.x[0]) * (w - 2 * p), Y = y => h - p - (y - o.y[0]) / (o.y[1] - o.y[0]) * (h - 2 * p); let s = "";
