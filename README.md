@@ -1,15 +1,43 @@
-# AI GATE Quest
+# GATE & ESE Quest
 
-Learn AI and GATE DA chapter by chapter. Each chapter opens with a **theory lesson**: key ideas, the maths (KaTeX), an **animated demo** of how the algorithm works, a worked example and a GATE checklist. Then come the quizzes. For each question you answer, get ✓ or ✗, then read a
-**What / Why / How / Trap** concept card before moving on. Every chapter runs **Basic → Intermediate → GATE**,
-with every level open from the start. Each chapter also has an **endless drill** of
-freshly generated numerical questions with worked solutions.
+UPSC ESE and GATE practice for **ECE** and **CSE**, starting from zero. Every chapter answers "why do we need this?" first,
+then gives short notes with an animation, lectures, and questions in the exam's own format.
 
 <img width="400" height="400" alt="ai-gate-quest-qr-only" src="https://github.com/user-attachments/assets/70e6914a-c5b8-4686-af5c-e1c3c1546dcb" />
 
 Live at: https://bibek-cse.github.io/ai-gate-quest/
 
-## What's inside
+## ESE edition
+
+| Part | What it is |
+|---|---|
+| **ECE tab** | 11 subjects and 52 chapters in the order of the ESE Electronics & Telecom syllabus, plus the computer section of Paper II |
+| **CSE tab** | Computer organization, OS, databases, networks, programming, then data structures and algorithms in ESE format, then the AI and GATE DA subjects |
+| **Why?** | 76 foundation cards (why a diode, why a register, why a cache). They also open as pop-ups under each question |
+| **Question types** | direct, numerical with 4 options, "statements 1, 2, 3", Statement (I)/(II), match the list. Built fresh each time |
+| **My assessment** | accuracy by chapter, subject and question type, time per question, weak foundations, and a practice set made from them |
+| **Mock test** | 25, 75 or 150 questions, 72 s each, +2 and −⅔, pause and resume |
+| **Watch** | GATE ACADEMY playlists and lectures (Umesh Dhande sir and team), Pankaj Sharma sir for programming, animated explainers, and ready YouTube searches |
+| **Ask AI** | opens ChatGPT, Claude or Perplexity with the question already typed. No key is stored here |
+
+UPSC ESE has four branches (Civil, Mechanical, Electrical, Electronics & Telecom). There is no separate CSE paper.
+All questions are original practice, not copies of past papers. Past papers: https://upsc.gov.in/examinations/previous-question-papers
+
+### Editing the ESE notes and questions
+
+They are plain text in `data/ese_*.js`. The format is explained at the top of `js/ese.js`. One line = one item:
+
+```
+? 2 || question || correct option || wrong || wrong || wrong || working || trap
++ a true statement
+x a false statement => the correction
+a Statement (I) || Statement (II) || A || comment
+m List-I / List-II : a => b ; c => d ; e => f ; g => h
+```
+
+Numericals are in `js/gen_ese.js`, foundation cards in `data/basics.js`, the exam date in `data/subjects.js` (`EXAM`).
+
+## The AI and GATE DA part
 
 | Part | What it is |
 |---|---|

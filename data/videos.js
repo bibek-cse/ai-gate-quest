@@ -371,3 +371,62 @@ window.FULL_VIDEOS = {
     ["o48bb5NPzjU", "AI by Hand", "Hidden layer, by hand", 209]
   ]
 };
+
+/* ESE lectures. Dhande sir's videos are from the GATE ACADEMY playlists; the animated ones were checked for embedding on 2026-12-24. */
+(function () { const UD = "Umesh Dhande sir · GATE ACADEMY", EM = "The Engineering Mindset · animated", SC = "Sabin Civil Engineering · 3D animated", BD = "Brian Douglas", BE = "Ben Eater", KG = "Sanchit sir · KnowledgeGATE", PS = "Pankaj Sharma sir · Unacademy";
+Object.assign(VIDEOS, {
+  be1: [["aOHNwLnJVxE", UD, "Characteristics of a diode (L05)", 10551], ["Fwj_d3uO5g8", EM, "Diodes and the p-n junction", 0]],
+  be2: [["0yeP-2KP_lM", UD, "Diode family: clipper circuits (L01)", 10219], ["srr8SAQLgLQ", UD, "Rectifiers (L12)", 10489], ["L7Xg-T41-kA", UD, "Zener diode, part 1 (L06)", 11546], ["_sx-NPkn7Jk", UD, "Zener problems and clamper (L09)", 12680]],
+  be3: [["y2oKTPRdSGI", UD, "Basics of transistor and biasing (L13)", 10989], ["N6KTsDY-Owg", UD, "Problems on region of operation (L14)", 11765], ["7ukDKVHnac4", SC, "Transistors: how do they work?", 413]],
+  be4: [["stM8dgcY1CA", SC, "Working of a MOSFET", 0]],
+  be5: [["VeGNOY79aJM", UD, "Basics of op-amp and comparator (L18)", 11104], ["cPPRgNeZda4", UD, "Virtual ground and feedback (L19)", 10932], ["X3qhq8GAFbg", UD, "Schmitt trigger (L22)", 10874], ["nY8et1DpGgI", UD, "Integrator (L26)", 11233]],
+  ee1: [["TMUg_jcGv3A", UD, "Basic concepts of network (#01)", 8584], ["KSylo01n5FY", EM, "Inductors", 0], ["X4EUwTwZ110", EM, "Capacitors", 0]],
+  ee2: [["UVVNaN4z5g8", UD, "Phasor diagrams, part 1 (#33)", 3441], ["UKBww4gpD-8", UD, "Complex power, part 1 (#39)", 5568]],
+  ee3: [["UchitHGF4n8", EM, "How a transformer works", 0]],
+  ee4: [["LAtPHANEfQo", SC, "DC motor: how it works", 0]],
+  ee5: [["AQqyGNOP_3o", SC, "Induction motor: how it works", 0]],
+  nt1: [["7x9iSV2plfQ", UD, "Network theorems (#26)", 6990], ["_HVYA1qe7gU", UD, "Superposition theorem (#28)", 2836], ["E6hJebxfDeE", UD, "Maximum power transfer (#29)", 2498]],
+  nt2: [["koi4NWkSoCQ", UD, "Transient analysis (#22)", 8644], ["tQSGQHphBL0", UD, "Transient analysis (#23)", 13817], ["X4EUwTwZ110", EM, "Capacitors", 0]],
+  nt3: [["xTgXwREKkKI", UD, "Sinusoidal steady state (#38)", 3106], ["HvABU8THRok", UD, "Locus diagram, part 1 (#36)", 3177]],
+  nt4: [["OPnV8QhmLrg", UD, "Two-port network (#15)", 6051], ["wC2nPzgArfM", UD, "Two-port network (#16)", 5862]],
+  ad1: [["soz3e5m0R8o", UD, "BJT and MOSFET amplifier problems (L49)", 0], ["kmyy8aalA64", UD, "Current mirror (L40)", 6532]],
+  ad2: [["Ax7SE51AxY4", UD, "Differentiator and band-pass filter (L27)", 10541], ["O5tmwn-k7KU", UD, "Designing active filters (L28)", 10369], ["do-M5JOrwjI", UD, "Multivibrators (L25)", 11171]],
+  ad3: [["pHNbm-4reIc", KG, "Digital electronics in one shot", 0]],
+  ad4: [["KM0DdEaY5sY", BE, "SR latch, built by hand", 0], ["YW-_GkUguMM", BE, "D flip-flop", 0], ["CiMaWbz_6E8", BE, "Building an 8-bit register", 0]],
+  ad5: [["pHNbm-4reIc", KG, "Digital electronics in one shot", 0]],
+  cm1: [["X8jsijhllIA", "3Blue1Brown · animated", "Hamming codes and error correction", 0]],
+  cm4: [["spUNpyF58BY", "3Blue1Brown · animated", "But what is the Fourier transform?", 1181]],
+  ct1: [["n2y7n6jw5d0", "Zach Star · visual", "What the Laplace transform really tells us", 0]],
+  ct3: [["CRvVDoQJjYI", BD, "The root locus method", 0]],
+  ct4: [["_eh1conN6YM", BD, "Bode plots, introduction", 0], ["sof3meN96MA", BD, "Nyquist stability criterion", 0]],
+  em1: [["rB83DpBJQsE", "3Blue1Brown · animated", "Divergence and curl", 0]],
+  em5: [["ZaXm6wau-jc", SC, "How does an antenna work?", 0]],
+  ae3: [["KuXjwB4LzSA", "3Blue1Brown · animated", "But what is a convolution?", 1381], ["spUNpyF58BY", "3Blue1Brown · animated", "But what is the Fourier transform?", 1181]],
+  ae4: [["cNN_tTXABUA", "In One Lesson · animated", "How a CPU works", 0]],
+  ac4: [["jZOg39v73c4", SC, "Optical fibre cables: how they work", 0]],
+  co1: [["4qH4unVtJkE", BE, "Two's complement", 0], ["X8jsijhllIA", "3Blue1Brown · animated", "Hamming codes", 0]],
+  co2: [["cNN_tTXABUA", "In One Lesson · animated", "How a CPU works", 0], ["CiMaWbz_6E8", BE, "Building an 8-bit register", 0]],
+  os3: [["qlH4-oHnBb8", "David Black-Schaffer", "What is virtual memory?", 0]],
+  cn1: [["X8jsijhllIA", "3Blue1Brown · animated", "Hamming codes", 0]],
+  cn2: [["nUeavYfHtO8", PS, "CSMA and CSMA/CD (Lec 9)", 0]],
+  pl1: [["47tgmcjOPFc", PS, "C programming: arrays and pointers", 3416], ["uQFgEkPVNYQ", PS, "C programming Maha Revision", 19827], ["MXEmHny2_is", PS, "Recursion in one shot", 6368]]
+});
+Object.assign(FULL_VIDEOS, {
+  coa: [["DsK35f8wyUw", KG, "Computer organization & architecture in one shot", 0]],
+  os: [["xw_OuOhjauw", KG, "Operating system in one shot", 0]],
+  db: [["YRnjGeQbsHQ", KG, "DBMS in one shot", 0]],
+  cn: [["q3Z3Qa1UNBA", KG, "Computer networks in one shot", 0], ["nUeavYfHtO8", PS, "CSMA and CSMA/CD (Lec 9)", 0]],
+  pl: [["uQFgEkPVNYQ", PS, "C programming Maha Revision", 19827]]
+});
+/* Whole playlists: [playlist id, teacher, title, number of videos, a video id for the picture] */
+window.PLAYLISTS = {
+  be: [["PLgzsL8klq6DK3J0amVI70Of1blA9vEXaD", UD, "Analog electronics, full course", 111, "0yeP-2KP_lM"], ["PLgzsL8klq6DJybiK5MK-TpYOR6ULh58Ta", "Shishir Das sir · GATE ACADEMY", "Electronic devices and circuits", 24, "Xss2PpgGHyY"]],
+  ee: [["PLgzsL8klq6DLThHYAC56HdHqjtnZ8IJLS", "Pawan Chandani sir · GATE ACADEMY", "Electrical machines", 24, "jt0IpTXmEBc"], ["PLgzsL8klq6DJ6fwXWK4TN9T0flIRuVsAb", UD, "Network theory (DC and AC circuits)", 70, "TMUg_jcGv3A"]],
+  nt: [["PLgzsL8klq6DJ6fwXWK4TN9T0flIRuVsAb", UD, "Network theory, full course", 70, "TMUg_jcGv3A"], ["PLgzsL8klq6DIZkaADtEWOSwCMh8-XjaY9", "GATE ACADEMY", "Combat: network theory questions", 28, "oSbmyFSGEKs"]],
+  ad: [["PLgzsL8klq6DK3J0amVI70Of1blA9vEXaD", UD, "Analog electronics, full course", 111, "0yeP-2KP_lM"], ["PLgzsL8klq6DJLlS9_1UoIdKdl7a0qNTTs", "Sujay sir · GATE ACADEMY", "Digital electronics previous-year questions", 7, "3__5R8FrkA8"]],
+  cm: [["PLLtfbh_byPZk", UD, "Communication systems", 15, "fI4d5tfOKtY"], ["PLgzsL8klq6DIA4-3uLKqF0ha12M3ywVom", UD, "Signals and systems", 53, "2P7WjkqVUvA"]],
+  ct: [["PLgzsL8klq6DLyDsR8ecWF4fRfFhsZI-7H", "GATE ACADEMY", "Control system, full course", 79, "NwK5dPESz7w"], ["PLgzsL8klq6DLTEYAtFT2zykoagIGipotC", UD, "Control system revision", 8, "7C03xBgRKk8"], ["PLgzsL8klq6DItngKPTreW5FFX-7W_tXif", "GATE ACADEMY", "Combat: control system questions", 40, "PXVcudW9PJA"]],
+  em: [["PLgzsL8klq6DIOQheG01HDb9mQK9lQVA2L", "Sonal sir · GATE ACADEMY", "Electromagnetic field theory, foundation", 26, "F7ksATkMDO4"]],
+  ae: [["PLgzsL8klq6DIA4-3uLKqF0ha12M3ywVom", UD, "Signals and systems (for DSP)", 53, "2P7WjkqVUvA"]],
+  os: [["PLG9aCp4uE-s0jVCDoW8D-jrrSpmYWv_er", "Khaleel sir · Unacademy", "Operating systems, full course", 28, ""]]
+}; })();

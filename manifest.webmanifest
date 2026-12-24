@@ -1,7 +1,7 @@
 {
-  "name": "AI GATE Quest",
+  "name": "GATE & ESE Quest",
   "short_name": "GATE Quest",
-  "description": "Learn AI and GATE DA chapter by chapter: animated theory, then Basic, Intermediate and GATE-level quizzes.",
+  "description": "UPSC ESE and GATE practice for ECE and CSE: easy notes, animations, ESE-format MCQs, mock tests and a personal assessment.",
   "id": "./",
   "start_url": "./",
   "scope": "./",
